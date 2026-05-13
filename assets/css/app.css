@@ -1,0 +1,640 @@
+/* Shared UI system for the Job Application Tracker */
+:root {
+    --app-bg: #fcfcfd;
+    --app-surface: rgba(255, 255, 255, 0.96);
+    --app-surface-strong: rgba(255, 255, 255, 0.985);
+    --app-border: rgba(148, 163, 184, 0.1);
+    --app-text: #0f172a;
+    --app-muted: #64748b;
+    --app-shadow: 0 12px 26px rgba(15, 23, 42, 0.05);
+    --app-shadow-hover: 0 16px 34px rgba(15, 23, 42, 0.07);
+    --app-radius: 1.35rem;
+    --app-radius-sm: 1rem;
+    --app-primary: #334155;
+    --app-success: #3f5f4a;
+    --app-danger: #7a3a3a;
+    --app-secondary: #64748b;
+}
+
+body.app-shell,
+body.app-shell * {
+    transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, fill 0.22s ease, stroke 0.22s ease, opacity 0.22s ease;
+}
+
+body.app-shell[data-theme="dark"] {
+    --app-bg: #0b1220;
+    --app-surface: rgba(15, 23, 42, 0.86);
+    --app-surface-strong: rgba(15, 23, 42, 0.94);
+    --app-border: rgba(148, 163, 184, 0.16);
+    --app-text: #e5e7eb;
+    --app-muted: #94a3b8;
+    --app-shadow: 0 14px 28px rgba(0, 0, 0, 0.26);
+    --app-shadow-hover: 0 20px 42px rgba(0, 0, 0, 0.34);
+}
+
+body.app-shell[data-theme="dark"] {
+    background:
+        radial-gradient(circle at top left, rgba(148, 163, 184, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(51, 65, 85, 0.16), transparent 24%),
+        linear-gradient(180deg, #0f172a 0%, var(--app-bg) 100%);
+}
+
+body.app-shell[data-theme="dark"]::before {
+    background-image: linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.42), transparent 72%);
+    opacity: 0.16;
+}
+
+body.app-shell[data-theme="dark"] .app-navbar {
+    background: rgba(15, 23, 42, 0.9) !important;
+    border-bottom-color: rgba(148, 163, 184, 0.14);
+}
+
+body.app-shell[data-theme="dark"] .app-navbar .navbar-brand,
+body.app-shell[data-theme="dark"] .app-navbar .btn-outline-light,
+body.app-shell[data-theme="dark"] .app-navbar .btn-outline-secondary,
+body.app-shell[data-theme="dark"] .app-navbar .text-dark-emphasis {
+    color: #e5e7eb !important;
+}
+
+body.app-shell[data-theme="dark"] .app-navbar .btn-outline-light,
+body.app-shell[data-theme="dark"] .app-navbar .btn-outline-secondary {
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(148, 163, 184, 0.24);
+}
+
+body.app-shell[data-theme="dark"] .app-navbar .btn-outline-light:hover,
+body.app-shell[data-theme="dark"] .app-navbar .btn-outline-secondary:hover {
+    background: rgba(30, 41, 59, 0.84);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 5.75rem;
+    justify-content: center;
+}
+
+.theme-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    transform-origin: center;
+}
+
+.theme-toggle-icon.is-dark {
+    transform: rotate(180deg) scale(1.05);
+}
+
+.theme-toggle:hover .theme-toggle-icon {
+    transform: rotate(8deg) scale(1.08);
+}
+
+.theme-toggle-label {
+    letter-spacing: 0.01em;
+}
+
+body.app-shell[data-theme="light"] {
+    color-scheme: light;
+}
+
+body.app-shell[data-theme="dark"] {
+    color-scheme: dark;
+    --bs-body-bg: #0b1220;
+    --bs-body-color: #e5e7eb;
+    --bs-body-color-rgb: 229, 231, 235;
+    --bs-body-bg-rgb: 11, 18, 32;
+    --bs-tertiary-bg: rgba(15, 23, 42, 0.86);
+    --bs-border-color: rgba(148, 163, 184, 0.18);
+    --bs-secondary-color: #94a3b8;
+    --bs-secondary-color-rgb: 148, 163, 184;
+}
+
+body.app-shell[data-theme="dark"] .app-card,
+body.app-shell[data-theme="dark"] .dashboard-panel,
+body.app-shell[data-theme="dark"] .app-form-card,
+body.app-shell[data-theme="dark"] .app-search-card {
+    background: rgba(15, 23, 42, 0.78) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+}
+
+body.app-shell[data-theme="dark"] .dashboard-stat-card.card-primary,
+body.app-shell[data-theme="dark"] .dashboard-stat-card.card-secondary,
+body.app-shell[data-theme="dark"] .dashboard-stat-card.card-info,
+body.app-shell[data-theme="dark"] .dashboard-stat-card.card-success,
+body.app-shell[data-theme="dark"] .dashboard-stat-card.card-danger {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.82)) !important;
+    color: #e5e7eb !important;
+    border-left-color: rgba(226, 232, 240, 0.16) !important;
+}
+
+body.app-shell[data-theme="dark"] .dashboard-stat-card .stat-label,
+body.app-shell[data-theme="dark"] .hero-subtitle,
+body.app-shell[data-theme="dark"] .modern-form .form-label,
+body.app-shell[data-theme="dark"] .app-search-card .form-label,
+body.app-shell[data-theme="dark"] .text-secondary {
+    color: #94a3b8 !important;
+}
+
+body.app-shell[data-theme="dark"] .table-modern .table {
+    --bs-table-bg: rgba(15, 23, 42, 0.72);
+    --bs-table-color: #e5e7eb;
+    --bs-table-striped-bg: rgba(30, 41, 59, 0.86);
+    --bs-table-striped-color: #e5e7eb;
+    --bs-table-hover-bg: rgba(51, 65, 85, 0.86);
+    --bs-table-hover-color: #f8fafc;
+}
+
+body.app-shell[data-theme="dark"] .table-modern .table thead th {
+    background: rgba(30, 41, 59, 0.96);
+    color: #e5e7eb;
+}
+
+body.app-shell[data-theme="dark"] .modern-form .form-control,
+body.app-shell[data-theme="dark"] .modern-form .form-select,
+body.app-shell[data-theme="dark"] .app-search-card .form-control,
+body.app-shell[data-theme="dark"] .app-search-card .form-select {
+    background-color: rgba(15, 23, 42, 0.88);
+    color: #e5e7eb;
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+body.app-shell[data-theme="dark"] .modern-form .form-control::placeholder,
+body.app-shell[data-theme="dark"] .app-search-card .form-control::placeholder {
+    color: #64748b;
+}
+
+body.app-shell[data-theme="dark"] .modern-form .form-control:focus,
+body.app-shell[data-theme="dark"] .modern-form .form-select:focus,
+body.app-shell[data-theme="dark"] .app-search-card .form-control:focus,
+body.app-shell[data-theme="dark"] .app-search-card .form-select:focus {
+    border-color: rgba(226, 232, 240, 0.4);
+    box-shadow: 0 0 0 0.2rem rgba(148, 163, 184, 0.14);
+    background-color: rgba(15, 23, 42, 0.96);
+    color: #f8fafc;
+}
+
+body.app-shell[data-theme="dark"] .status-applied {
+    background: rgba(148, 163, 184, 0.12) !important;
+    color: #e2e8f0 !important;
+}
+
+body.app-shell[data-theme="dark"] .status-interview {
+    background: rgba(96, 165, 250, 0.14) !important;
+    color: #bfdbfe !important;
+}
+
+body.app-shell[data-theme="dark"] .status-offer {
+    background: rgba(74, 222, 128, 0.14) !important;
+    color: #bbf7d0 !important;
+}
+
+body.app-shell[data-theme="dark"] .status-rejected {
+    background: rgba(248, 113, 113, 0.14) !important;
+    color: #fecaca !important;
+}
+
+body.app-shell[data-theme="dark"] .btn-dark {
+    background: #e5e7eb;
+    color: #0f172a;
+    border-color: #e5e7eb;
+}
+
+body.app-shell[data-theme="dark"] .btn-dark:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+body.app-shell[data-theme="dark"] .btn-outline-secondary {
+    color: #e5e7eb !important;
+}
+
+body.app-shell[data-theme="dark"] .alert-info,
+body.app-shell[data-theme="dark"] .alert-success,
+body.app-shell[data-theme="dark"] .alert-danger {
+    background-color: rgba(15, 23, 42, 0.82);
+    color: #e5e7eb;
+    border-color: rgba(148, 163, 184, 0.18);
+}
+
+body.app-shell[data-theme="dark"] .btn-soft {
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+body.app-shell[data-theme="dark"] .theme-toggle {
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(148, 163, 184, 0.2);
+}
+
+body.app-shell[data-theme="dark"] .theme-toggle:hover {
+    background: rgba(30, 41, 59, 0.82);
+}
+
+.upload-group .input-group-text {
+    border-radius: 1rem 0 0 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(248, 250, 252, 0.96);
+    color: #475569;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.upload-group .form-control {
+    border-radius: 0 1rem 1rem 0;
+}
+
+.upload-group .form-control::file-selector-button {
+    border: 0;
+    margin-right: 1rem;
+    padding: 0.7rem 1rem;
+    background: rgba(226, 232, 240, 0.95);
+    color: #0f172a;
+    border-radius: 0.75rem;
+    transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.upload-group .form-control:hover::file-selector-button {
+    background: rgba(203, 213, 225, 0.98);
+}
+
+.upload-group .form-control:focus::file-selector-button {
+    background: rgba(191, 219, 254, 0.98);
+}
+
+body.app-shell[data-theme="dark"] .upload-group .input-group-text {
+    background: rgba(30, 41, 59, 0.96);
+    color: #e5e7eb;
+    border-color: rgba(148, 163, 184, 0.22);
+}
+
+body.app-shell[data-theme="dark"] .upload-group .form-control::file-selector-button {
+    background: rgba(51, 65, 85, 0.92);
+    color: #e5e7eb;
+}
+
+body.app-shell[data-theme="dark"] .upload-group .form-control:hover::file-selector-button {
+    background: rgba(71, 85, 105, 0.96);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body.app-shell {
+    min-height: 100vh;
+    color: var(--app-text);
+    background:
+        radial-gradient(circle at top left, rgba(148, 163, 184, 0.05), transparent 30%),
+        radial-gradient(circle at top right, rgba(226, 232, 240, 0.45), transparent 26%),
+        linear-gradient(180deg, #f8fafc 0%, var(--app-bg) 100%);
+    animation: appFadeIn 0.55s ease-out both;
+}
+
+body.app-shell::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), transparent 75%);
+    opacity: 0.28;
+}
+
+@keyframes appFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.app-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    backdrop-filter: blur(16px);
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    transition: box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.app-navbar.navbar-scrolled {
+    box-shadow: 0 10px 22px rgba(15, 23, 42, 0.06);
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .btn-outline-light {
+    color: #0f172a !important;
+}
+
+.app-navbar .btn-outline-light {
+    border-color: rgba(148, 163, 184, 0.18);
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.app-navbar .btn-outline-light:hover {
+    background: rgba(248, 250, 252, 1);
+}
+
+.app-brand {
+    letter-spacing: 0.02em;
+}
+
+.app-main {
+    position: relative;
+    z-index: 1;
+}
+
+.app-card,
+.dashboard-stat-card,
+.dashboard-panel,
+.app-form-card,
+.app-search-card {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--app-border) !important;
+    border-radius: var(--app-radius) !important;
+    background: var(--app-surface) !important;
+    backdrop-filter: blur(18px);
+    box-shadow: var(--app-shadow);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.app-card:hover,
+.dashboard-stat-card:hover,
+.dashboard-panel:hover,
+.app-form-card:hover,
+.app-search-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--app-shadow-hover);
+    border-color: rgba(148, 163, 184, 0.16) !important;
+}
+
+.dashboard-stat-card .card-body,
+.dashboard-panel .card-body,
+.app-form-card .card-body,
+.app-search-card .card-body,
+.app-card .card-body {
+    position: relative;
+    z-index: 1;
+}
+
+.dashboard-stat-card {
+    min-height: 100%;
+}
+
+.dashboard-stat-card .stat-label {
+    color: rgba(15, 23, 42, 0.55);
+    letter-spacing: 0.08em;
+}
+
+.dashboard-stat-card .stat-value {
+    text-shadow: none;
+}
+
+.dashboard-stat-card.card-primary {
+    background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+}
+
+.dashboard-stat-card.card-secondary {
+    background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+}
+
+.dashboard-stat-card.card-info {
+    background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+}
+
+.dashboard-stat-card.card-success {
+    background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+}
+
+.dashboard-stat-card.card-danger {
+    background: linear-gradient(135deg, #ffffff, #f8fafc) !important;
+}
+
+.dashboard-stat-card.card-primary,
+.dashboard-stat-card.card-secondary,
+.dashboard-stat-card.card-info,
+.dashboard-stat-card.card-success,
+.dashboard-stat-card.card-danger {
+    color: #0f172a !important;
+    border-left: 3px solid rgba(148, 163, 184, 0.22) !important;
+}
+
+.dashboard-stat-card::after,
+.app-card::after,
+.app-form-card::after,
+.app-search-card::after,
+.dashboard-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent 36%);
+    pointer-events: none;
+}
+
+.section-fade {
+    animation: sectionFade 0.55s ease-out both;
+}
+
+@keyframes sectionFade {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn {
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px) scale(1.015);
+}
+
+.btn:active {
+    transform: translateY(0) scale(0.985);
+}
+
+.btn-primary {
+    box-shadow: 0 10px 18px rgba(15, 23, 42, 0.07);
+}
+
+.btn-primary:hover {
+    box-shadow: 0 14px 24px rgba(15, 23, 42, 0.08);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-danger:hover,
+.btn-outline-secondary:hover,
+.btn-outline-light:hover {
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+}
+
+.table-modern {
+    overflow: hidden;
+    border-radius: var(--app-radius-sm);
+}
+
+.table-modern .table {
+    margin-bottom: 0;
+}
+
+.table-modern .table thead th {
+    border-bottom: 0;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+}
+
+.table-modern .table tbody tr {
+    transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.table-modern .table tbody tr:hover {
+    background-color: rgba(15, 23, 42, 0.03);
+    transform: translateY(-1px);
+}
+
+.table-modern .table-striped > tbody > tr:nth-of-type(odd) > * {
+    background-color: rgba(248, 250, 252, 0.9);
+}
+
+.table-load {
+    animation: tableFade 0.55s ease-out both;
+}
+
+@keyframes tableFade {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 999px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 16px rgba(15, 23, 42, 0.08);
+    animation: badgePulse 2.4s ease-in-out infinite;
+}
+
+.status-badge::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.9;
+}
+
+@keyframes badgePulse {
+    0%, 100% {
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 8px 16px rgba(15, 23, 42, 0.08);
+    }
+    50% {
+        box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 10px 20px rgba(15, 23, 42, 0.1), 0 0 10px rgba(148, 163, 184, 0.08);
+    }
+}
+
+.status-applied {
+    background: rgba(107, 114, 128, 0.1) !important;
+    color: #4b5563 !important;
+}
+
+.status-interview {
+    background: rgba(37, 99, 235, 0.08) !important;
+    color: #1d4ed8 !important;
+}
+
+.status-offer {
+    background: rgba(34, 197, 94, 0.08) !important;
+    color: #15803d !important;
+}
+
+.status-rejected {
+    background: rgba(239, 68, 68, 0.08) !important;
+    color: #b91c1c !important;
+}
+
+.modern-form .form-label {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 0.45rem;
+}
+
+.modern-form .form-control,
+.modern-form .form-select,
+.app-search-card .form-control,
+.app-search-card .form-select {
+    min-height: 3.15rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background-color: rgba(255, 255, 255, 0.98);
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+}
+
+.modern-form .form-control:focus,
+.modern-form .form-select:focus,
+.app-search-card .form-control:focus,
+.app-search-card .form-select:focus {
+    border-color: rgba(148, 163, 184, 0.45);
+    box-shadow: 0 0 0 0.2rem rgba(148, 163, 184, 0.09);
+    background-color: rgba(255, 255, 255, 0.98);
+}
+
+.modern-form textarea.form-control {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.hero-subtitle {
+    color: var(--app-muted);
+    max-width: 58rem;
+}
+
+.app-search-card .form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #334155;
+}
+
+.app-search-card {
+    background: var(--app-surface-strong) !important;
+}
+
+.btn-soft {
+    border: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

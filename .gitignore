@@ -1,0 +1,33 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Configuration Files (DO NOT COMMIT)
+config/api.php
+config/database.php
+
+# Composer & Dependencies
+/vendor
+composer.lock
+
+# System Files
+.DS_Store
+Thumbs.db
+*.log
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Uploads & Temp
+uploads/*
+!uploads/.gitkeep
+tmp/
+temp/
+
+# OS Specific
+*.exe
+*.dll

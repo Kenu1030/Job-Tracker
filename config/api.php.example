@@ -1,0 +1,17 @@
+<?php
+/**
+ * API Configuration (TEMPLATE)
+ * 
+ * Copy this file to api.php and add your actual API key.
+ * Get a FREE API key at: https://console.groq.com/
+ */
+
+// Get API key from environment variable (recommended)
+$ANTHROPIC_API_KEY = getenv('GROQ_API_KEY');
+
+if (!$ANTHROPIC_API_KEY) {
+    exit('Error: GROQ_API_KEY environment variable not set. Please configure your .env file.');
+}
+
+return $ANTHROPIC_API_KEY;
+?>

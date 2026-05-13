@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Feedback Module</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <link href="assets/css/app.css" rel="stylesheet">
+    <script>
+        // Set up pdf.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, 'DM Sans', -apple-system, sans-serif;
+            background-color: #ffffff;
+            color: #0f0f0e;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .resume-feedback-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 20px;
+        }
+
+        /* Header */
+        .rfm-header {
+            margin-bottom: 32px;
+        }
+
+        .rfm-header h1 {
+            font-size: 28px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #0f0f0e;
+        }
+
+        .rfm-header p {
+            font-size: 14px;
+            color: #9b9b98;
+            font-weight: 400;
+        }
+
+        /* Upload Zone */
+        .rfm-upload-zone {
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 12px;
+            padding: 20px;
+            background-color: transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 24px;
+        }
+
+        .rfm-upload-zone:hover {
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .rfm-upload-icon {
+            display: none;
+        }
+
+        .rfm-upload-zone h3 {
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #0f0f0e;
+        }
+
+        .rfm-upload-zone p {
+            font-size: 13px;
+            color: #6b6b68;
+            font-weight: 400;
+        }
+
+        .rfm-upload-zone input[type="file"] {
+            display: none;
+        }
+
+        /* File Input */
+        .rfm-file-input {
+            display: none;
+        }
+
+        /* File Display */
+        .rfm-file-display {
+            display: none;
+            background-color: #f8f8f7;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-bottom: 24px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .rfm-file-display.show {
+            display: flex;
+        }
+
+        .rfm-file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .rfm-file-icon {
+            font-size: 20px;
+        }
+
+        .rfm-file-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f0f0e;
+            word-break: break-word;
+        }
+
+        .rfm-file-remove {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: #6b6b68;
+            transition: color 0.15s ease;
+            padding: 4px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rfm-file-remove:hover {
+            color: #0f0f0e;
+        }
+
+        /* Focus Areas */
+        .rfm-focus-areas {
+            margin-bottom: 24px;
+        }
+
+        .rfm-focus-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b6b68;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .rfm-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .rfm-pill {
+            padding: 8px 12px;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            background-color: #f8f8f7;
+            color: #0f0f0e;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .rfm-pill:hover {
+            background-color: rgba(0, 0, 0, 0.04);
+        }
+
+        .rfm-pill.active {
+            border-color: #378ADD;
+            background-color: #E6F1FB;
+            color: #185FA5;
+        }
+
+        /* Analyze Button */
+        .rfm-button-group {
+            margin-bottom: 32px;
+        }
+
+        .rfm-button {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #ffffff;
+            background-color: #378ADD;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .rfm-button:hover:not(:disabled) {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        .rfm-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .rfm-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Progress Bar */
+        .rfm-progress-container {
+            display: none;
+            margin-bottom: 32px;
+        }
+
+        .rfm-progress-container.show {
+            display: block;
+        }
+
+        .rfm-progress-text {
+            font-size: 13px;
+            color: #6b6b68;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .rfm-progress-bar {
+            width: 100%;
+            height: 4px;
+            background-color: #f8f8f7;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .rfm-progress-fill {
+            height: 100%;
+            background-color: #378ADD;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        /* Results Section */
+        .rfm-results {
+            display: none;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        .rfm-results.show {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Scores */
+        .rfm-scores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 600px) {
+            .rfm-scores {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .rfm-score-card {
+            background-color: #f8f8f7;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .rfm-score-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .rfm-score-label {
+            font-size: 12px;
+            color: #6b6b68;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .rfm-score-value {
+            font-size: 28px;
+            font-weight: 500;
+            color: #0f0f0e;
+        }
+
+        .rfm-score-suffix {
+            font-size: 14px;
+            color: #9b9b98;
+            font-weight: 400;
+        }
+
+        /* Feedback Items */
+        .rfm-feedback-items {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .rfm-feedback-card {
+            background-color: #f8f8f7;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.15s ease;
+        }
+
+        .rfm-feedback-card:hover {
+            border-color: rgba(0, 0, 0, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .rfm-feedback-header {
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .rfm-feedback-header:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .rfm-feedback-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .rfm-feedback-badge {
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .rfm-feedback-badge.good {
+            background-color: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        .rfm-feedback-badge.warning {
+            background-color: #fff3e0;
+            color: #e65100;
+        }
+
+        .rfm-feedback-badge.critical {
+            background-color: #ffebee;
+            color: #b71c1c;
+        }
+
+        .rfm-feedback-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #0f0f0e;
+        }
+
+        .rfm-feedback-chevron {
+            font-size: 18px;
+            color: #6b6b68;
+            transition: transform 0.3s ease;
+        }
+
+        .rfm-feedback-card.expanded .rfm-feedback-chevron {
+            transform: rotate(180deg);
+        }
+
+        .rfm-feedback-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            border-top: 0.5px solid rgba(0, 0, 0, 0.12);
+        }
+
+        .rfm-feedback-card.expanded .rfm-feedback-content {
+            max-height: 500px;
+        }
+
+        .rfm-feedback-body {
+            padding: 16px;
+        }
+
+        .rfm-feedback-summary {
+            font-size: 13px;
+            color: #6b6b68;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .rfm-feedback-points {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .rfm-feedback-point {
+            font-size: 13px;
+            color: #6b6b68;
+            padding-left: 16px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        .rfm-feedback-point::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: #378ADD;
+        }
+
+        /* Follow-up Question */
+        .rfm-followup {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 0.5px solid rgba(0, 0, 0, 0.12);
+        }
+
+        .rfm-followup-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b6b68;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .rfm-followup-input {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            background-color: #f8f8f7;
+            color: #0f0f0e;
+            transition: all 0.15s ease;
+        }
+
+        .rfm-followup-input:focus {
+            outline: none;
+            background-color: #ffffff;
+            border-color: #378ADD;
+        }
+
+        .rfm-followup-input::placeholder {
+            color: #9b9b98;
+        }
+
+        /* Error State */
+        .rfm-error {
+            background-color: #ffebee;
+            border: 0.5px solid #ef5350;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .rfm-error.show {
+            display: block;
+        }
+
+        .rfm-error-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: #b71c1c;
+            margin-bottom: 4px;
+        }
+
+        .rfm-error-text {
+            font-size: 13px;
+            color: #c62828;
+            line-height: 1.5;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 600px) {
+            .resume-feedback-container {
+                padding: 20px 16px;
+            }
+
+            .rfm-header h1 {
+                font-size: 24px;
+            }
+
+            .rfm-upload-zone {
+                padding: 32px 16px;
+            }
+
+            .rfm-pills {
+                gap: 6px;
+            }
+
+            .rfm-pill {
+                padding: 6px 10px;
+                font-size: 12px;
+            }
+
+            .rfm-scores {
+                gap: 12px;
+            }
+
+            .rfm-score-card {
+                padding: 16px;
+            }
+
+            .rfm-score-value {
+                font-size: 24px;
+            }
+
+            .rfm-feedback-items {
+                gap: 10px;
+            }
+
+            .rfm-feedback-header {
+                padding: 12px;
+            }
+
+            .rfm-feedback-badge {
+                font-size: 10px;
+                padding: 3px 6px;
+            }
+
+            .rfm-feedback-title {
+                font-size: 13px;
+            }
+
+            .rfm-feedback-body {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body class="app-shell">
+    <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+        <div class="container-fluid px-3 px-md-4">
+            <a class="navbar-brand fw-semibold app-brand" href="index.php">Job Tracker</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#topNav" aria-controls="topNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="topNav">
+                <div class="ms-auto d-flex flex-column flex-lg-row align-items-lg-center gap-2 mt-3 mt-lg-0">
+                    <a class="btn btn-outline-secondary btn-sm btn-soft" href="index.php">← Back to Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="resume-feedback-container">
+        <!-- Header -->
+        <div class="rfm-header">
+            <h1>Resume Feedback</h1>
+            <p>Upload your resume and get AI-powered feedback across multiple dimensions</p>
+        </div>
+
+        <!-- Error State -->
+        <div class="rfm-error" id="rfmError">
+            <div class="rfm-error-title">Error Processing Resume</div>
+            <div class="rfm-error-text" id="rfmErrorText"></div>
+        </div>
+
+        <!-- Resume Text Input -->
+        <div class="rfm-upload-zone" id="rfmUploadZone" style="padding: 20px;">
+            <h3>Upload or Paste Your Resume</h3>
+            <p>Drag and drop a PDF, click to browse, or paste text below</p>
+            <button class="rfm-button" id="rfmBrowseButton" style="margin: 12px 0; width: auto; padding: 8px 16px; font-size: 13px;">Browse Files</button>
+            <textarea 
+                id="rfmResumeText" 
+                class="rfm-followup-input" 
+                placeholder="Paste your resume here... or drag a PDF above" 
+                style="height: 200px; margin-top: 12px; width: 100%;">
+            </textarea>
+            <input type="file" id="rfmFileInput" accept=".pdf" style="display: none;" />
+        </div>
+
+        <!-- Character Count -->
+        <div style="text-align: right; font-size: 12px; color: #9b9b98; margin-bottom: 24px;">
+            <span id="rfmCharCount">0</span> characters
+        </div>
+
+        <!-- Focus Areas -->
+        <div class="rfm-focus-areas">
+            <label class="rfm-focus-label">Focus Areas (Optional)</label>
+            <div class="rfm-pills" id="rfmPills">
+                <button class="rfm-pill" data-focus="Impact & Metrics">Impact & Metrics</button>
+                <button class="rfm-pill" data-focus="ATS Keywords">ATS Keywords</button>
+                <button class="rfm-pill" data-focus="Clarity">Clarity</button>
+                <button class="rfm-pill" data-focus="Formatting">Formatting</button>
+                <button class="rfm-pill" data-focus="Career Gaps">Career Gaps</button>
+                <button class="rfm-pill" data-focus="Skills Section">Skills Section</button>
+            </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <div class="rfm-button-group">
+            <button class="rfm-button" id="rfmAnalyzeButton" disabled>Analyze Resume</button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="rfm-progress-container" id="rfmProgressContainer">
+            <div class="rfm-progress-text" id="rfmProgressText">Reading resume...</div>
+            <div class="rfm-progress-bar">
+                <div class="rfm-progress-fill" id="rfmProgressFill"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="rfm-results" id="rfmResults">
+            <!-- Scores will be inserted here -->
+            <div class="rfm-scores" id="rfmScores"></div>
+
+            <!-- Feedback Items will be inserted here -->
+            <div class="rfm-feedback-items" id="rfmFeedbackItems"></div>
+
+            <!-- Follow-up Question -->
+            <div class="rfm-followup">
+                <label class="rfm-followup-label">Have a Follow-up Question?</label>
+                <input
+                    type="text"
+                    class="rfm-followup-input"
+                    id="rfmFollowupInput"
+                    placeholder="Ask a specific question about your resume..."
+                />
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_ENDPOINT = 'api/analyze-resume.php';
+
+        // State
+        let resumeText = '';
+        let selectedFocusAreas = [];
+
+        // DOM Elements
+        const uploadZone = document.getElementById('rfmUploadZone');
+        const resumeTextarea = document.getElementById('rfmResumeText');
+        const charCountSpan = document.getElementById('rfmCharCount');
+        const fileInput = document.getElementById('rfmFileInput');
+        const browseButton = document.getElementById('rfmBrowseButton');
+        const pills = document.querySelectorAll('.rfm-pill');
+        const analyzeButton = document.getElementById('rfmAnalyzeButton');
+        const progressContainer = document.getElementById('rfmProgressContainer');
+        const progressText = document.getElementById('rfmProgressText');
+        const progressFill = document.getElementById('rfmProgressFill');
+        const resultsSection = document.getElementById('rfmResults');
+        const scoresContainer = document.getElementById('rfmScores');
+        const feedbackContainer = document.getElementById('rfmFeedbackItems');
+        const followupInput = document.getElementById('rfmFollowupInput');
+        const errorDiv = document.getElementById('rfmError');
+        const errorText = document.getElementById('rfmErrorText');
+
+        // Textarea Handlers
+        resumeTextarea.addEventListener('input', () => {
+            resumeText = resumeTextarea.value;
+            charCountSpan.textContent = resumeText.length;
+            analyzeButton.disabled = resumeText.trim().length === 0;
+            errorDiv.classList.remove('show');
+        });
+
+        // Drag and Drop Handlers for PDF
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = '#378ADD';
+            uploadZone.style.backgroundColor = '#E6F1FB';
+        });
+
+        uploadZone.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'rgba(0, 0, 0, 0.12)';
+            uploadZone.style.backgroundColor = 'transparent';
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.style.borderColor = 'rgba(0, 0, 0, 0.12)';
+            uploadZone.style.backgroundColor = 'transparent';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                const file = files[0];
+                if (file.type === 'application/pdf') {
+                    extractPDFText(file);
+                } else {
+                    showError('Please upload a PDF file');
+                }
+            }
+        });
+
+        // Browse Button Click
+        browseButton.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // File Input Change
+        fileInput.addEventListener('change', () => {
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                if (file.type === 'application/pdf') {
+                    extractPDFText(file);
+                } else {
+                    showError('Please upload a PDF file');
+                    fileInput.value = '';
+                }
+            }
+        });
+
+        // PDF Extraction using pdf.js
+        async function extractPDFText(file) {
+            try {
+                progressContainer.classList.add('show');
+                updateProgress('Reading PDF...', 20);
+
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
+                
+                let fullText = '';
+                
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    updateProgress('Extracting page ' + pageNum + ' of ' + pdf.numPages + '...', 20 + (pageNum / pdf.numPages * 60));
+                    
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += pageText + '\n';
+                }
+
+                resumeText = fullText.trim();
+                resumeTextarea.value = resumeText;
+                charCountSpan.textContent = resumeText.length;
+                analyzeButton.disabled = false;
+                errorDiv.classList.remove('show');
+                
+                updateProgress('PDF extracted successfully!', 100);
+                setTimeout(() => {
+                    progressContainer.classList.remove('show');
+                }, 500);
+            } catch (error) {
+                console.error('PDF extraction error:', error);
+                showError('Failed to extract text from PDF: ' + error.message);
+                progressContainer.classList.remove('show');
+            }
+        }
+
+        // Focus Area Pills
+        pills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                pill.classList.toggle('active');
+                const focusArea = pill.dataset.focus;
+                if (pill.classList.contains('active')) {
+                    selectedFocusAreas.push(focusArea);
+                } else {
+                    selectedFocusAreas = selectedFocusAreas.filter(f => f !== focusArea);
+                }
+            });
+        });
+
+        // Analyze Button Handler
+        analyzeButton.addEventListener('click', analyzeResume);
+
+        // Analyze Resume Function
+        async function analyzeResume() {
+            if (!resumeText.trim()) return;
+
+            try {
+                errorDiv.classList.remove('show');
+                progressContainer.classList.add('show');
+                resultsSection.classList.remove('show');
+                analyzeButton.disabled = true;
+
+                updateProgress('Preparing analysis...', 20);
+
+                updateProgress('Sending to AI...', 40);
+
+                // Call backend proxy
+                const response = await fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'content-type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        resumeText: resumeText,
+                        focusAreas: selectedFocusAreas
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'API request failed');
+                }
+
+                updateProgress('Processing response...', 70);
+
+                const result = await response.json();
+
+                updateProgress('Rendering results...', 90);
+
+                // Render results
+                renderResults(result);
+
+                updateProgress('Complete', 100);
+                setTimeout(() => {
+                    progressContainer.classList.remove('show');
+                }, 500);
+            } catch (error) {
+                console.error('Error:', error);
+                showError(error.message || 'Failed to analyze resume. Please try again.');
+                progressContainer.classList.remove('show');
+            } finally {
+                analyzeButton.disabled = resumeText.trim().length === 0;
+            }
+        }
+
+        // Update Progress
+        function updateProgress(text, percentage) {
+            progressText.textContent = text;
+            progressFill.style.width = percentage + '%';
+        }
+
+        // Render Results
+        function renderResults(result) {
+            // Render scores
+            scoresContainer.innerHTML = '';
+            result.scores.forEach(score => {
+                const scoreCard = document.createElement('div');
+                scoreCard.className = 'rfm-score-card';
+                scoreCard.innerHTML = `
+                    <div class="rfm-score-label">${escapeHtml(score.label)}</div>
+                    <div><span class="rfm-score-value">${Math.round(score.value)}</span><span class="rfm-score-suffix">/100</span></div>
+                `;
+                scoresContainer.appendChild(scoreCard);
+            });
+
+            // Render feedback items
+            feedbackContainer.innerHTML = '';
+            result.feedback.forEach((item, index) => {
+                const feedbackCard = document.createElement('div');
+                feedbackCard.className = 'rfm-feedback-card';
+
+                const severity = item.severity || 'warning';
+                const severityLabel = severity === 'good' ? 'Strength' : severity === 'critical' ? 'Critical' : 'Improve';
+
+                feedbackCard.innerHTML = `
+                    <div class="rfm-feedback-header">
+                        <div class="rfm-feedback-header-left">
+                            <span class="rfm-feedback-badge ${severity}">${severityLabel}</span>
+                            <span class="rfm-feedback-title">${escapeHtml(item.title)}</span>
+                        </div>
+                        <div class="rfm-feedback-chevron">⌄</div>
+                    </div>
+                    <div class="rfm-feedback-content">
+                        <div class="rfm-feedback-body">
+                            <div class="rfm-feedback-summary">${escapeHtml(item.summary)}</div>
+                            <div class="rfm-feedback-points">
+                                ${item.points.map(point => `<div class="rfm-feedback-point">${escapeHtml(point)}</div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                feedbackCard.addEventListener('click', () => {
+                    feedbackCard.classList.toggle('expanded');
+                });
+
+                feedbackContainer.appendChild(feedbackCard);
+            });
+
+            resultsSection.classList.add('show');
+        }
+
+        // Show Error
+        function showError(message) {
+            errorText.textContent = message;
+            errorDiv.classList.add('show');
+        }
+
+        // Escape HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55VQLCT63mbNDjMzZa6DJAcEfn6" crossorigin="anonymous"></script>
+</body>
+</html>

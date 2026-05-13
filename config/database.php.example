@@ -1,0 +1,32 @@
+<?php
+/**
+ * Database Configuration (TEMPLATE)
+ * 
+ * Copy this file to database.php and update with your actual credentials.
+ * Update these values to match your local MySQL setup.
+ */
+
+// Database connection settings from environment variables (recommended)
+$host = getenv('DB_HOST') ?: '127.0.0.1';
+$databaseName = getenv('DB_NAME') ?: 'job_application_tracker';
+$username = getenv('DB_USER') ?: 'root';
+$password = getenv('DB_PASSWORD') ?: '';
+$charset = 'utf8mb4';
+
+// Build the DSN string for PDO.
+$dsn = "mysql:host={$host};dbname={$databaseName};charset={$charset}";
+
+// PDO options keep the connection predictable and beginner-friendly.
+$options = [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES => false,
+];
+
+try {
+    // Create the PDO connection that will be reused by every page.
+    $pdo = new PDO($dsn, $username, $password, $options);
+} catch (PDOException $exception) {
+    // Stop the application with a simple message if the connection fails.
+    exit('Database connection failed: ' . $exception->getMessage());
+}
